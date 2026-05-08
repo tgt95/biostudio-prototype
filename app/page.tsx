@@ -1,65 +1,114 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import Sidebar from './components/Sidebar';
+import ChatArea from './components/ChatArea';
+import ResearchPanel from './components/ResearchPanel';
+import JupyterNotebook from './components/JupyterNotebook';
+import AIAssistantPanel from './components/AIAssistantPanel';
+import ProjectView from './components/ProjectView';
+import FileBrowser from './components/FileBrowser';
+import CatalogView from './components/CatalogView';
+import EnvironmentView from './components/EnvironmentView';
+import DebuggerView from './components/DebuggerView';
+import TOCView from './components/TOCView';
+
+type ViewType = 'research' | 'projects' | 'notebook' | 'files' | 'catalogs' | 'environments' | 'debugger' | 'toc';
 
 export default function Home() {
+  const [activeView, setActiveView] = useState<ViewType>('research');
+  const [selectedThreadId, setSelectedThreadId] = useState('rt-1');
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [currentWorkspace, setCurrentWorkspace] = useState('ws-2');
+  const [showAIAssistant, setShowAIAssistant] = useState(true);
+
+  const handleOpenThread = (threadId: string) => {
+    setActiveView('research');
+    setSelectedThreadId(threadId);
+  };
+
+  const handleOpenNotebook = () => {
+    setActiveView('notebook');
+  };
+
+  const handleBackToResearch = () => {
+    setActiveView('research');
+  };
+
+  const handleCellAction = (action: string, cellId: string) => {
+    console.log('Cell action:', action, cellId);
+  };
+
+  const renderMainContent = () => {
+    switch (activeView) {
+      case 'research':
+        return (
+          <>
+            <ChatArea selectedThreadId={selectedThreadId} onOpenNotebook={handleOpenNotebook} />
+            <ResearchPanel selectedThreadId={selectedThreadId} />
+          </>
+        );
+      case 'projects':
+        return (
+          <ProjectView
+            selectedProjectId={selectedProjectId}
+            setSelectedProjectId={setSelectedProjectId}
+            onOpenThread={handleOpenThread}
+            onOpenNotebook={handleOpenNotebook}
+          />
+        );
+      case 'notebook':
+        return (
+          <>
+            <div className="flex-1 flex flex-col min-w-0">
+              <JupyterNotebook
+                onCellAction={handleCellAction}
+                onBack={handleBackToResearch}
+                selectedThreadId={selectedThreadId}
+              />
+            </div>
+            {showAIAssistant && (
+              <AIAssistantPanel
+                selectedThreadId={selectedThreadId}
+                onActionClick={(action) => console.log('AI action:', action)}
+                onClose={() => setShowAIAssistant(false)}
+              />
+            )}
+          </>
+        );
+      case 'files':
+        return <FileBrowser />;
+      case 'catalogs':
+        return <CatalogView />;
+      case 'environments':
+        return <EnvironmentView />;
+      case 'debugger':
+        return <DebuggerView />;
+      case 'toc':
+        return <TOCView />;
+      default:
+        return null;
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div className="h-screen w-screen bg-background flex overflow-hidden text-foreground relative">
+      <Sidebar
+        activeView={activeView}
+        setActiveView={setActiveView}
+        selectedThreadId={selectedThreadId}
+        setSelectedThreadId={(id) => {
+          setSelectedThreadId(id);
+          setActiveView('research');
+        }}
+        selectedProjectId={selectedProjectId}
+        setSelectedProjectId={setSelectedProjectId}
+        currentWorkspace={currentWorkspace}
+        setCurrentWorkspace={setCurrentWorkspace}
+      />
+      <div className="flex-1 flex min-w-0">
+        {renderMainContent()}
+      </div>
     </div>
   );
 }
